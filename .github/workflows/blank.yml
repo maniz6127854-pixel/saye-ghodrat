@@ -20,12 +20,16 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install, Sync & Build APK
+      - name: Unzip, Install & Build APK
         run: |
-          PKG=$(find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" | head -n 1)
+          mkdir -p _project
+          for z in *.zip; do
+            unzip -q -o "$z" -d _project
+          done
+          PKG=$(find _project -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" | head -n 1)
           if [ -z "$PKG" ]; then
-            echo "package.json not found! Files in repo:"
-            ls -la
+            echo "package.json not found inside zip!"
+            find _project -maxdepth 3
             exit 1
           fi
           DIR=$(dirname "$PKG")
